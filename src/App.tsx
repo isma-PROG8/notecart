@@ -2,11 +2,11 @@ import { useMemo } from 'react'
 import Header from './components/Header'
 import SectionGroup from './components/SectionGroup'
 import ProgressBar from './components/ProgressBar'
-import { useItems } from './hooks/useItems'
+import { useItemsContext } from './context/ItemsContext'
 import { groupBySection } from './utils/groupBySection'
 
 function App() {
-  const { items, loading, toggleChecked } = useItems()
+  const { items, loading } = useItemsContext()
 
   const groups = useMemo(function () {
     return groupBySection(items)
@@ -37,7 +37,7 @@ function App() {
               title={section}
               items={groups[section]}
               showCheck={true}
-              onToggleChecked={toggleChecked}
+              
             />
           )
         })}
