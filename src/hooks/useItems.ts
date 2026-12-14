@@ -6,7 +6,7 @@ const sampleItems: Item[] = [
   { id: "2", name: "Yogures", section: "Lácteos", important: false, checked: false },
   { id: "3", name: "Pan", section: "Panadería", important: true, checked: false },
   { id: "4", name: "Naranjas", quantity: 3, unit: "kg", section: "Fruta y verdura", important: false, checked: false },
-    { id: "5", name: "Lejía", section: "Limpieza", important: false, checked: false },
+  { id: "5", name: "Lejía", section: "Limpieza", important: false, checked: false },
 ]
 
 export function useItems() {
