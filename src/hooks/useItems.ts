@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import type { Item } from '../types'
 
 const sampleItems: Item[] = [
@@ -18,6 +18,16 @@ export function useItems() {
       setLoading(false)
     }, 500)
   }, [])
+    const toggleChecked = useCallback(function (id: string) {
+    setItems(function (currentItems) {
+      return currentItems.map(function (item) {
+        if (item.id === id) {
+          return { ...item, checked: !item.checked }
+        }
+        return item
+      })
+    })
+  }, [])
 
-  return { items, loading }
+  return { items, loading, toggleChecked }
 }

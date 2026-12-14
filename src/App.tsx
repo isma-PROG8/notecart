@@ -4,7 +4,7 @@ import ProgressBar from './components/ProgressBar'
 import { useItems } from './hooks/useItems'
 
 function App() {
-  const { items, loading } = useItems()
+  const { items, loading, toggleChecked  } = useItems()
 
   if (loading) {
     return (
@@ -27,16 +27,19 @@ function App() {
           title="Lácteos"
           items={items.filter(function (item) { return item.section === "Lácteos" })}
           showCheck={true}
+                    onToggleChecked={toggleChecked}
         />
         <SectionGroup
           title="Panadería"
           items={items.filter(function (item) { return item.section === "Panadería" })}
           showCheck={true}
+                    onToggleChecked={toggleChecked}
         />
         <SectionGroup
           title="Fruta y verdura"
           items={items.filter(function (item) { return item.section === "Fruta y verdura" })}
           showCheck={true}
+                    onToggleChecked={toggleChecked}
         />
       </div>
     </div>
