@@ -89,6 +89,8 @@ Tipos de TypeScript compartidos entre el backend y el frontend:
 |---|---|---|
 | `id` | `string` | Identificador del producto |
 | `name` | `string` | Nombre escrito por el usuario |
+| `quantity` | `number` (opcional) | Cantidad, por ejemplo 6 |
+| `unit` | `string` (opcional) | Unidad, por ejemplo «botellas» |
 | `section` | `string` | Sección del supermercado |
 | `important` | `boolean` | Si está marcado como importante |
 | `checked` | `boolean` | Si ya está cogido |
