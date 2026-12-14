@@ -19,7 +19,7 @@ La navegación es una **barra inferior con botones grandes**, más fácil de enc
 |---|---|---|
 | `Header` | Título y eslogan | Todas las páginas |
 | `BottomNav` | Barra de navegación inferior | Todas las páginas |
-| `AddItemForm` | Tarjeta con la pregunta y el campo de texto | Inicio |
+| `AddItemForm` | Tarjeta con la pregunta y el campo de texto | Inicio y Compra (para añadir algo olvidado durante la compra) |
 | `SectionGroup` | Una sección con sus productos | Inicio y Compra |
 | `ItemCard` | Un producto | Inicio y Compra |
 | `ProgressBar` | Productos que faltan y barra de progreso | Compra |
