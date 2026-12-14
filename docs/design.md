@@ -92,7 +92,7 @@ Tipos de TypeScript compartidos entre el backend y el frontend:
 | `section` | `string` | Sección del supermercado |
 | `important` | `boolean` | Si está marcado como importante |
 | `checked` | `boolean` | Si ya está cogido |
-| `createdAt` | `string` | Fecha en que se añadió |
+
 
 Ejemplo de respuesta de `POST /api/v1/items`:
 
@@ -102,8 +102,8 @@ Ejemplo de respuesta de `POST /api/v1/items`:
   "name": "leche",
   "section": "Lácteos",
   "important": false,
-  "checked": false,
-  "createdAt": "2026-12-14T09:30:00.000Z"
+  "checked": false
+  
 }
 ```
 
