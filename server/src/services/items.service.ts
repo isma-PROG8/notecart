@@ -46,3 +46,16 @@ export function updateItem(id: string, changes: ItemChanges): Item | undefined {
 
   return item
 }
+
+export function deleteItem(id: string): boolean {
+  const index = items.findIndex(function (currentItem) {
+    return currentItem.id === id
+  })
+
+  if (index === -1) {
+    return false
+  }
+
+  items.splice(index, 1)
+  return true
+}

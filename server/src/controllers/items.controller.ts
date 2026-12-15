@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express'
 import { VALID_SECTIONS } from '../config/sections'
-import { createItem, getAllItems, updateItem } from '../services/items.service'
+import { createItem, deleteItem, getAllItems, updateItem } from '../services/items.service'
 
 export function getItems(req: Request, res: Response) {
   const items = getAllItems()
@@ -60,4 +60,15 @@ export function editItem(req: Request<{ id: string }>, res: Response) {
   }
 
   res.status(200).json(updatedItem)
+}
+
+export function removeItem(req: Request<{ id: string }>, res: Response) {
+  const deleted = deleteItem(req.params.id)
+
+  if (!deleted) {
+    res.status(404).json({ error: 'No se ha encontrado el producto.' })
+    return
+  }
+
+  res.status(204).send()
 }
