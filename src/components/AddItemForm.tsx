@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
 import { useItemsContext } from '../context/ItemsContext'
 import type { SyntheticEvent } from 'react'
 
