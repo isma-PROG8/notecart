@@ -1,4 +1,5 @@
 import type { Item } from '../types'
+import { classifyItem } from './classification.service'
 
 const items: Item[] = []
 
@@ -12,7 +13,7 @@ export function createItem(name: string, quantity?: number, unit?: string): Item
     name: name,
     quantity: quantity,
     unit: unit,
-    section: 'Otros',
+        section: classifyItem(name, unit),
     important: false,
     checked: false,
   }
