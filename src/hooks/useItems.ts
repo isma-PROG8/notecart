@@ -30,5 +30,21 @@ export function useItems() {
     })
   }, [])
 
-  return { items, loading, toggleChecked }
+    const addItem = useCallback(function (name: string, quantity?: number, unit?: string) {
+    const newItem: Item = {
+      id: crypto.randomUUID(),
+      name: name,
+      quantity: quantity,
+      unit: unit,
+      section: "Otros",
+      important: false,
+      checked: false,
+    }
+
+    setItems(function (currentItems) {
+      return [...currentItems, newItem]
+    })
+  }, [])
+
+  return { items, loading, toggleChecked, addItem }
 }

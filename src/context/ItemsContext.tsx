@@ -7,6 +7,7 @@ interface ItemsContextValue {
   items: Item[];
   loading: boolean;
   toggleChecked: (id: string) => void;
+  addItem: (name: string, quantity?: number, unit?: string) => void;
 }
 
 const ItemsContext = createContext<ItemsContextValue | null>(null)
