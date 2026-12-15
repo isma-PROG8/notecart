@@ -13,3 +13,9 @@ export interface Purchase {
   date: string
   items: Item[]
 }
+
+export interface ItemChanges {
+  checked?: boolean
+  important?: boolean
+  section?: string
+}

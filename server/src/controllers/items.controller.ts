@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express'
-import { createItem, getAllItems } from '../services/items.service'
+import { VALID_SECTIONS } from '../config/sections'
+import { createItem, getAllItems, updateItem } from '../services/items.service'
 
 export function getItems(req: Request, res: Response) {
   const items = getAllItems()
@@ -26,4 +27,37 @@ export function addItem(req: Request, res: Response) {
 
   const newItem = createItem(name.trim(), quantity, unit)
   res.status(201).json(newItem)
+}
+
+export function editItem(req: Request<{ id: string }>, res: Response) {
+  const { checked, important, section } = req.body ?? {}
+
+  if (checked === undefined && important === undefined && section === undefined) {
+    res.status(400).json({ error: 'No hay ningún cambio que hacer.' })
+    return
+  }
+
+  if (checked !== undefined && typeof checked !== 'boolean') {
+    res.status(400).json({ error: 'El campo checked debe ser true o false.' })
+    return
+  }
+
+  if (important !== undefined && typeof important !== 'boolean') {
+    res.status(400).json({ error: 'El campo important debe ser true o false.' })
+    return
+  }
+
+  if (section !== undefined && !VALID_SECTIONS.includes(section)) {
+    res.status(400).json({ error: 'Esa sección no existe.' })
+    return
+  }
+
+  const updatedItem = updateItem(req.params.id, { checked, important, section })
+
+  if (updatedItem === undefined) {
+    res.status(404).json({ error: 'No se ha encontrado el producto.' })
+    return
+  }
+
+  res.status(200).json(updatedItem)
 }

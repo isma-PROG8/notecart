@@ -1,4 +1,4 @@
-import type { Item } from '../types'
+import type { Item, ItemChanges } from '../types'
 import { classifyItem } from './classification.service'
 
 const items: Item[] = []
@@ -21,4 +21,28 @@ export function createItem(name: string, quantity?: number, unit?: string): Item
   items.push(newItem)
 
   return newItem
+}
+
+export function updateItem(id: string, changes: ItemChanges): Item | undefined {
+  const item = items.find(function (currentItem) {
+    return currentItem.id === id
+  })
+
+  if (item === undefined) {
+    return undefined
+  }
+
+  if (changes.checked !== undefined) {
+    item.checked = changes.checked
+  }
+
+  if (changes.important !== undefined) {
+    item.important = changes.important
+  }
+
+  if (changes.section !== undefined) {
+    item.section = changes.section
+  }
+
+  return item
 }

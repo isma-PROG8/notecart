@@ -1,9 +1,10 @@
 import { Router } from 'express'
-import { addItem, getItems } from '../controllers/items.controller'
+import { addItem, editItem, getItems } from '../controllers/items.controller'
 
 const itemsRouter = Router()
 
 itemsRouter.get('/', getItems)
 itemsRouter.post('/', addItem)
+itemsRouter.patch('/:id', editItem)
 
 export default itemsRouter

@@ -1,7 +1,7 @@
-import { SECTION_KEYWORDS } from '../config/sections'
+import { DEFAULT_SECTION, SECTION_KEYWORDS } from '../config/sections'
 import { normalizeText } from '../utils/normalizeText'
 
-const DEFAULT_SECTION = 'Otros'
+
 const CANS_SECTION = 'Latas y conservas'
 const CANS_UNIT = 'latas'
 const SECTIONS_WITH_OWN_CANS = ['Bebidas', 'Mascotas']

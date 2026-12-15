@@ -86,3 +86,7 @@ export const SECTION_KEYWORDS: Record<string, string[]> = {
     'pienso', 'comida para perro', 'comida para gato', 'arena para gato',
   ],
 }
+
+export const DEFAULT_SECTION = 'Otros'
+
+export const VALID_SECTIONS = [...Object.keys(SECTION_KEYWORDS), DEFAULT_SECTION]
