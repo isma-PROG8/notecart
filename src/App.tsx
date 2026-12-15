@@ -1,47 +1,22 @@
-import { useMemo } from 'react'
+import { Routes, Route } from 'react-router'
 import Header from './components/Header'
-import SectionGroup from './components/SectionGroup'
-import ProgressBar from './components/ProgressBar'
-import { useItemsContext } from './context/ItemsContext'
-import { groupBySection } from './utils/groupBySection'
+import HomePage from './pages/HomePage'
+import ShoppingPage from './pages/ShoppingPage'
+import HistoryPage from './pages/HistoryPage'
+import NotFoundPage from './pages/NotFoundPage'
 
 function App() {
-  const { items, loading } = useItemsContext()
-
-  const groups = useMemo(function () {
-    return groupBySection(items)
-  }, [items])
-
-  const doneCount = useMemo(function () {
-    return items.filter(function (item) { return item.checked }).length
-  }, [items])
-
-  if (loading) {
-    return (
-      <div>
-        <Header />
-        <p className="p-4 text-xl">Cargando tu lista...</p>
-      </div>
-    )
-  }
-
   return (
-    <div>
+    <div className="min-h-screen bg-gray-50">
       <Header />
-      <div className="flex flex-col gap-6 p-4">
-        <ProgressBar total={items.length} done={doneCount} />
-        {Object.keys(groups).map(function (section) {
-          return (
-            <SectionGroup
-              key={section}
-              title={section}
-              items={groups[section]}
-              showCheck={true}
-              
-            />
-          )
-        })}
-      </div>
+      <main className="p-4">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/shopping" element={<ShoppingPage />} />
+          <Route path="/history" element={<HistoryPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </main>
     </div>
   )
 }
