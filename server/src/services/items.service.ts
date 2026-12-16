@@ -59,3 +59,7 @@ export function deleteItem(id: string): boolean {
   items.splice(index, 1)
   return true
 }
+
+export function clearItems(): void {
+  items.splice(0, items.length)
+}
