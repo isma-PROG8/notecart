@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { getItems } from '../api/client'
+import { getItems, updateItem } from '../api/client'
 import type { Item } from '../types'
 
 export function useItems() {
@@ -31,16 +31,32 @@ export function useItems() {
     loadItems()
   }, [loadItems])
 
-  const toggleChecked = useCallback(function (id: string) {
-    setItems(function (currentItems) {
-      return currentItems.map(function (item) {
-        if (item.id === id) {
-          return { ...item, checked: !item.checked }
-        }
-        return item
-      })
+    const toggleChecked = useCallback(async function (id: string) {
+    const item = items.find(function (currentItem) {
+      return currentItem.id === id
     })
-  }, [])
+
+    if (item === undefined) {
+      return
+    }
+
+    try {
+      const updatedItem = await updateItem(id, { checked: !item.checked })
+
+      setItems(function (currentItems) {
+        return currentItems.map(function (currentItem) {
+          if (currentItem.id === id) {
+            return updatedItem
+          }
+          return currentItem
+        })
+      })
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message)
+      }
+    }
+  }, [items])
 
   const addItem = useCallback(function (name: string, quantity?: number, unit?: string) {
     const newItem: Item = {
