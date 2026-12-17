@@ -1,6 +1,6 @@
 import type { ApiErrorResponse, Item, ItemChanges, NewItem, Purchase } from '../types'
 
-const API_URL = '/api/v1'
+const API_URL = import.meta.env.VITE_API_URL ?? '/api/v1'
 const CONNECTION_ERROR = 'No se ha podido conectar con el servidor.'
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
