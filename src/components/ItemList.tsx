@@ -2,9 +2,14 @@ import { useMemo } from 'react'
 import SectionGroup from './SectionGroup'
 import { useItemsContext } from '../context/ItemsContext'
 import { groupBySection } from '../utils/groupBySection'
+import { SECTIONS } from '../config/sections'
 
 interface ItemListProps {
   showCheck: boolean;
+}
+
+function compareSections(a: string, b: string) {
+  return SECTIONS.indexOf(a) - SECTIONS.indexOf(b)
 }
 
 function ItemList({ showCheck }: ItemListProps) {
@@ -39,7 +44,7 @@ function ItemList({ showCheck }: ItemListProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      {Object.keys(groups).map(function (section) {
+          {Object.keys(groups).sort(compareSections).map(function (section) {
         return (
           <SectionGroup
             key={section}

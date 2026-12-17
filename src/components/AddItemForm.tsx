@@ -71,7 +71,7 @@ function AddItemForm() {
         className="text-xl p-3 border-2 border-gray-300 rounded-lg"
       />
 
-      <div className="flex gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row">
         <input
           type="number"
           value={quantity}
@@ -80,13 +80,13 @@ function AddItemForm() {
           min="0"
           step="any"
           aria-label="Cantidad (opcional)"
-          className="w-1/2 text-xl p-3 border-2 border-gray-300 rounded-lg"
+          className="w-full sm:w-1/2 text-xl p-3 border-2 border-gray-300 rounded-lg"
         />
         <select
           value={unit}
           onChange={function (event) { setUnit(event.target.value) }}
           aria-label="Unidad (opcional)"
-          className="w-1/2 text-xl p-3 border-2 border-gray-300 rounded-lg bg-white"
+          className="w-full sm:w-1/2 text-xl p-3 border-2 border-gray-300 rounded-lg bg-white"
         >
           <option value="">Unidad (opcional)</option>
           {UNITS.map(function (u) {

@@ -17,8 +17,8 @@ function PurchaseCard({ purchase }: PurchaseCardProps) {
   return (
     <article className="flex flex-col gap-3 p-4 bg-white rounded-lg border border-gray-200">
       <h3 className="text-xl font-bold">{formatDate(purchase.date)}</h3>
-      <p className="text-gray-500">
-        {boughtItems.length} de {purchase.items.length} productos comprados
+        <p className="text-gray-500">
+        {boughtItems.length} de {purchase.items.length} {purchase.items.length === 1 ? "producto comprado" : "productos comprados"}
       </p>
 
       {boughtItems.length > 0 && (
