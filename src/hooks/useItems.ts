@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { createItem, getItems, updateItem } from '../api/client'
+import { createItem, deleteItem, getItems, updateItem } from '../api/client'
 import type { Item } from '../types'
 
 export function useItems() {
@@ -66,6 +66,22 @@ export function useItems() {
     })
   }, [])
 
+    const removeItem = useCallback(async function (id: string) {
+    try {
+      await deleteItem(id)
+
+      setItems(function (currentItems) {
+        return currentItems.filter(function (currentItem) {
+          return currentItem.id !== id
+        })
+      })
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message)
+      }
+    }
+  }, [])
+
     const toggleImportant = useCallback(async function (id: string) {
     const item = items.find(function (currentItem) {
       return currentItem.id === id
@@ -93,5 +109,5 @@ export function useItems() {
     }
   }, [items])
 
-    return { items, loading, error, retry, toggleChecked, toggleImportant, addItem }
+      return { items, loading, error, retry, toggleChecked, toggleImportant, addItem, removeItem }
 }

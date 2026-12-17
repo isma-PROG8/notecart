@@ -7,7 +7,15 @@ interface ItemCardProps {
 }
 
 function ItemCard({ item, showCheck }: ItemCardProps) {
-  const { toggleChecked, toggleImportant } = useItemsContext()
+  const { toggleChecked, toggleImportant, removeItem } = useItemsContext()
+
+  function handleRemove() {
+    const confirmed = window.confirm("¿Quieres borrar «" + item.name + "» de la lista?")
+
+    if (confirmed) {
+      removeItem(item.id)
+    }
+  }
 
   return (
     <div className={item.important ? "flex items-center gap-3 p-4 rounded-lg bg-yellow-100 border-2 border-yellow-400" : "flex items-center gap-3 p-4 rounded-lg bg-white border border-gray-200"}>
@@ -26,14 +34,23 @@ function ItemCard({ item, showCheck }: ItemCardProps) {
         )}
       </span>
       {!showCheck && (
-        <button
-          type="button"
-          onClick={function () { toggleImportant(item.id) }}
-          aria-pressed={item.important}
-          className="text-lg px-3 py-2 rounded-lg border-2 border-yellow-400"
-        >
-          {item.important ? "★ Importante" : "☆ Importante"}
-        </button>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={function () { toggleImportant(item.id) }}
+            aria-pressed={item.important}
+            className="text-lg px-3 py-2 rounded-lg border-2 border-yellow-400"
+          >
+            {item.important ? "★ Importante" : "☆ Importante"}
+          </button>
+          <button
+            type="button"
+            onClick={handleRemove}
+            className="text-lg px-3 py-2 rounded-lg border-2 border-red-400 text-red-700"
+          >
+            Borrar
+          </button>
+        </div>
       )}
     </div>
   )
