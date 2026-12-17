@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { addItem, editItem, getItems, removeItem } from '../controllers/items.controller'
+import { addItem, editItem, getItems, removeItem } from '../controllers/items.controller.js'
 
 const itemsRouter = Router()
 

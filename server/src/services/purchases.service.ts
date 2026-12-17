@@ -1,5 +1,5 @@
-import type { Purchase } from '../types'
-import { clearItems, getAllItems } from './items.service'
+import type { Purchase } from '../types/index.js'
+import { clearItems, getAllItems } from './items.service.js'
 
 const purchases: Purchase[] = []
 

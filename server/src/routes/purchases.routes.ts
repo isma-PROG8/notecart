@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { finishPurchase, getPurchases } from '../controllers/purchases.controller'
+import { finishPurchase, getPurchases } from '../controllers/purchases.controller.js'
 
 const purchasesRouter = Router()
 

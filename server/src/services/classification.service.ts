@@ -1,5 +1,5 @@
-import { DEFAULT_SECTION, SECTION_KEYWORDS } from '../config/sections'
-import { normalizeText } from '../utils/normalizeText'
+import { DEFAULT_SECTION, SECTION_KEYWORDS } from '../config/sections.js'
+import { normalizeText } from '../utils/normalizeText.js'
 
 
 const CANS_SECTION = 'Latas y conservas'

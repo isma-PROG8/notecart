@@ -1,5 +1,5 @@
-import type { Item, ItemChanges } from '../types'
-import { classifyItem } from './classification.service'
+import type { Item, ItemChanges } from '../types/index.js'
+import { classifyItem } from './classification.service.js'
 
 const items: Item[] = []
 

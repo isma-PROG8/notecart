@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express'
-import { createPurchase, getAllPurchases } from '../services/purchases.service'
+import { createPurchase, getAllPurchases } from '../services/purchases.service.js'
 
 export function getPurchases(req: Request, res: Response) {
   const purchases = getAllPurchases()

@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express'
-import { VALID_SECTIONS } from '../config/sections'
-import { createItem, deleteItem, getAllItems, updateItem } from '../services/items.service'
+import { VALID_SECTIONS } from '../config/sections.js'
+import { createItem, deleteItem, getAllItems, updateItem } from '../services/items.service.js'
 
 export function getItems(req: Request, res: Response) {
   const items = getAllItems()
