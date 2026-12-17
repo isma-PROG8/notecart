@@ -1,5 +1,6 @@
 import type { Item } from '../types'
 import { useItemsContext } from '../context/ItemsContext'
+import { SECTIONS } from '../config/sections'
 
 interface ItemCardProps {
   item: Item;
@@ -7,7 +8,7 @@ interface ItemCardProps {
 }
 
 function ItemCard({ item, showCheck }: ItemCardProps) {
-  const { toggleChecked, toggleImportant, removeItem } = useItemsContext()
+  const { toggleChecked, toggleImportant, changeSection, removeItem } = useItemsContext()
 
   function handleRemove() {
     const confirmed = window.confirm("¿Quieres borrar «" + item.name + "» de la lista?")
@@ -18,7 +19,7 @@ function ItemCard({ item, showCheck }: ItemCardProps) {
   }
 
   return (
-    <div className={item.important ? "flex items-center gap-3 p-4 rounded-lg bg-yellow-100 border-2 border-yellow-400" : "flex items-center gap-3 p-4 rounded-lg bg-white border border-gray-200"}>
+    <div className={item.important ? "flex flex-wrap items-center gap-3 p-4 rounded-lg bg-yellow-100 border-2 border-yellow-400" : "flex flex-wrap items-center gap-3 p-4 rounded-lg bg-white border border-gray-200"}>
       {showCheck && (
         <input
           type="checkbox"
@@ -34,7 +35,17 @@ function ItemCard({ item, showCheck }: ItemCardProps) {
         )}
       </span>
       {!showCheck && (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <select
+            value={item.section}
+            onChange={function (event) { changeSection(item.id, event.target.value) }}
+            aria-label={"Sección de " + item.name}
+            className="text-lg px-3 py-2 rounded-lg border-2 border-gray-300 bg-white"
+          >
+            {SECTIONS.map(function (section) {
+              return <option key={section} value={section}>{section}</option>
+            })}
+          </select>
           <button
             type="button"
             onClick={function () { toggleImportant(item.id) }}

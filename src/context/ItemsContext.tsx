@@ -12,6 +12,7 @@ interface ItemsContextValue {
   toggleImportant: (id: string) => Promise<void>;
   addItem: (name: string, quantity?: number, unit?: string) => Promise<void>;
   removeItem: (id: string) => Promise<void>;
+  changeSection: (id: string, section: string) => Promise<void>;
 }
 
 const ItemsContext = createContext<ItemsContextValue | null>(null)

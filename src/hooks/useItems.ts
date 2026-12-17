@@ -109,5 +109,24 @@ export function useItems() {
     }
   }, [items])
 
-      return { items, loading, error, retry, toggleChecked, toggleImportant, addItem, removeItem }
+    const changeSection = useCallback(async function (id: string, section: string) {
+    try {
+      const updatedItem = await updateItem(id, { section: section })
+
+      setItems(function (currentItems) {
+        return currentItems.map(function (currentItem) {
+          if (currentItem.id === id) {
+            return updatedItem
+          }
+          return currentItem
+        })
+      })
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message)
+      }
+    }
+  }, [])
+
+      return { items, loading, error, retry, toggleChecked, toggleImportant, changeSection, addItem, removeItem }
 }
