@@ -143,3 +143,32 @@ Ejemplo de respuesta de `POST /api/v1/items`:
 3. En el backend, la **ruta** dirige la petición al **controlador**, que valida los datos y llama al **servicio**.
 4. El servicio aplica la lógica (por ejemplo, clasifica «leche» en «Lácteos») y guarda el dato en memoria.
 5. La respuesta vuelve al frontend, que actualiza el Context, y la interfaz se vuelve a pintar con los datos nuevos.
+
+## Funcionalidades por página
+
+**Inicio (`/`)** — preparar la lista en casa:
+
+- **Añadir productos** con nombre y, opcionalmente, cantidad y unidad. El backend los clasifica automáticamente en su sección.
+- Ver la lista **agrupada por secciones** del supermercado.
+- **Marcar como importante**: la tarjeta se resalta en amarillo.
+- **Cambiar de sección** con un desplegable, por si la clasificación automática no acierta.
+- **Borrar** un producto, con confirmación previa.
+- Botón **«A COMPRAR»** para ir a la página Compra.
+
+**Compra (`/shopping`)** — usar la lista dentro de la tienda. Aquí no se edita: solo se compra.
+
+- **Barra de progreso**: «Te faltan X productos» o «¡Ya lo tienes todo!».
+- **Tachar** cada producto al cogerlo.
+- **Añadir** algo que se haya olvidado. El formulario está debajo de la lista, porque en la tienda lo principal es tachar.
+- **Finalizar compra** (al final de la página, para no pulsarlo sin querer):
+  1. Pide confirmación y avisa si quedan productos sin tachar.
+  2. Guarda la compra en el historial: lo tachado como **comprado** y lo no tachado como **no comprado**.
+  3. Vacía la lista para la siguiente compra.
+  4. Lleva a la página Historial.
+
+**Historial (`/history`)** — las compras terminadas, de la más reciente a la más antigua. Cada tarjeta muestra:
+
+- La **fecha** de la compra y un resumen, por ejemplo «2 de 3 productos comprados».
+- Los productos en dos bloques: **Comprado** (✓, verde) y **No comprado** (✗, rojo). Se usan símbolos y títulos además del color, para quien no distinga bien los colores.
+
+Sirve para recordar lo que se quedó sin comprar y tenerlo en cuenta al preparar la siguiente lista.

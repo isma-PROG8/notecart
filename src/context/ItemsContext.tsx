@@ -6,8 +6,14 @@ import { useItems } from '../hooks/useItems'
 interface ItemsContextValue {
   items: Item[];
   loading: boolean;
-  toggleChecked: (id: string) => void;
-  addItem: (name: string, quantity?: number, unit?: string) => void;
+  error: string | null;
+  retry: () => void;
+  toggleChecked: (id: string) => Promise<void>;
+  toggleImportant: (id: string) => Promise<void>;
+  addItem: (name: string, quantity?: number, unit?: string) => Promise<void>;
+  removeItem: (id: string) => Promise<void>;
+  changeSection: (id: string, section: string) => Promise<void>;
+  finishShopping: () => Promise<void>;
 }
 
 const ItemsContext = createContext<ItemsContextValue | null>(null)

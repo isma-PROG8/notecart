@@ -1,50 +1,137 @@
 import { useState, useEffect, useCallback } from 'react'
+import { createItem, deleteItem, finishPurchase, getItems, updateItem } from '../api/client'
 import type { Item } from '../types'
-
-const sampleItems: Item[] = [
-  { id: "1", name: "Leche", quantity: 6, unit: "botellas", section: "Lácteos", important: false, checked: false },
-  { id: "2", name: "Yogures", section: "Lácteos", important: false, checked: false },
-  { id: "3", name: "Pan", section: "Panadería", important: true, checked: false },
-  { id: "4", name: "Naranjas", quantity: 3, unit: "kg", section: "Fruta y verdura", important: false, checked: false },
-  { id: "5", name: "Lejía", section: "Limpieza", important: false, checked: false },
-]
 
 export function useItems() {
   const [items, setItems] = useState<Item[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  const loadItems = useCallback(async function () {
+    try {
+      const data = await getItems()
+      setItems(data)
+      setError(null)
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message)
+      }
+    } finally {
+      setLoading(false)
+    }
+  }, [])
 
   useEffect(function () {
-    setTimeout(function () {
-      setItems(sampleItems)
-      setLoading(false)
-    }, 500)
-  }, [])
-    const toggleChecked = useCallback(function (id: string) {
-    setItems(function (currentItems) {
-      return currentItems.map(function (item) {
-        if (item.id === id) {
-          return { ...item, checked: !item.checked }
-        }
-        return item
-      })
-    })
-  }, [])
+    loadItems()
+  }, [loadItems])
 
-    const addItem = useCallback(function (name: string, quantity?: number, unit?: string) {
-    const newItem: Item = {
-      id: crypto.randomUUID(),
-      name: name,
-      quantity: quantity,
-      unit: unit,
-      section: "Otros",
-      important: false,
-      checked: false,
+  const retry = useCallback(function () {
+    setLoading(true)
+    setError(null)
+    loadItems()
+  }, [loadItems])
+
+    const toggleChecked = useCallback(async function (id: string) {
+    const item = items.find(function (currentItem) {
+      return currentItem.id === id
+    })
+
+    if (item === undefined) {
+      return
     }
 
+    try {
+      const updatedItem = await updateItem(id, { checked: !item.checked })
+
+      setItems(function (currentItems) {
+        return currentItems.map(function (currentItem) {
+          if (currentItem.id === id) {
+            return updatedItem
+          }
+          return currentItem
+        })
+      })
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message)
+      }
+    }
+  }, [items])
+
+    const addItem = useCallback(async function (name: string, quantity?: number, unit?: string) {
+    const createdItem = await createItem({ name: name, quantity: quantity, unit: unit })
+
     setItems(function (currentItems) {
-      return [...currentItems, newItem]
+      return [...currentItems, createdItem]
     })
   }, [])
 
-  return { items, loading, toggleChecked, addItem }
+    const removeItem = useCallback(async function (id: string) {
+    try {
+      await deleteItem(id)
+
+      setItems(function (currentItems) {
+        return currentItems.filter(function (currentItem) {
+          return currentItem.id !== id
+        })
+      })
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message)
+      }
+    }
+  }, [])
+
+    const finishShopping = useCallback(async function () {
+    await finishPurchase()
+    setItems([])
+  }, [])
+
+    const toggleImportant = useCallback(async function (id: string) {
+    const item = items.find(function (currentItem) {
+      return currentItem.id === id
+    })
+
+    if (item === undefined) {
+      return
+    }
+
+    try {
+      const updatedItem = await updateItem(id, { important: !item.important })
+
+      setItems(function (currentItems) {
+        return currentItems.map(function (currentItem) {
+          if (currentItem.id === id) {
+            return updatedItem
+          }
+          return currentItem
+        })
+      })
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message)
+      }
+    }
+  }, [items])
+
+    const changeSection = useCallback(async function (id: string, section: string) {
+    try {
+      const updatedItem = await updateItem(id, { section: section })
+
+      setItems(function (currentItems) {
+        return currentItems.map(function (currentItem) {
+          if (currentItem.id === id) {
+            return updatedItem
+          }
+          return currentItem
+        })
+      })
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message)
+      }
+    }
+  }, [])
+
+       return { items, loading, error, retry, toggleChecked, toggleImportant, changeSection, addItem, removeItem, finishShopping }
 }
