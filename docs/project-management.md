@@ -34,7 +34,7 @@ main (estable) ← dev (integración) ← ramas de trabajo
 - Hago un commit cada vez que algo funciona, con mensajes en inglés y un prefijo según el tipo de cambio (`docs:`, `chore:`, `feat:`…).
 - Al terminar cada parte, subo la rama de trabajo a GitHub, hago el merge en `dev` y subo `dev`.
 - Las ramas no se borran, para que quede visible en GitHub el trabajo de cada parte.
-- Al final del proyecto, cuando todo está probado y funciona, hago el merge de `dev` en `main`.
+- Cuando `dev` está probada y funciona, la llevo a `main` con un **Pull Request** en GitHub. Lo hice en cada entrega importante (la entrega de progreso, el despliegue con backend y el cierre del proyecto). Vercel publica automáticamente cada cambio en `main`.
 
 ## Documentación
 

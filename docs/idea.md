@@ -43,6 +43,12 @@ Personas de unos **50 años en adelante** que hacen la compra de su casa y no es
 - **Asistente por voz con IA:** decir en voz alta lo que falta y que la app lo añada y lo clasifique sola.
 - **Lista familiar compartida:** una persona crea la lista y la app genera un código aleatorio difícil de adivinar (por ejemplo, `K7P2-QX9M`). El resto de la familia introduce ese código y todos ven y editan la misma lista, sin necesidad de cuentas ni contraseñas. Para guardar las listas de forma permanente, esta mejora necesitaría una base de datos.
 
+## Estado final
+
+De las funcionalidades principales, se han hecho todas salvo el bloque «Importante» arriba del todo: los productos importantes se destacan en amarillo dentro de su sección. El botón se llama finalmente «Finalizar compra», y el historial distingue lo que se compró de lo que no.
+
+De las opcionales, se ha hecho **cantidad y unidad**. El resto, junto con las mejoras futuras, queda para más adelante. La base de datos llegará en la siguiente fase del bootcamp.
+
 ## Repositorio
 
 https://github.com/isma-PROG8/notecart

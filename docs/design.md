@@ -7,8 +7,8 @@ En este documento explico las decisiones de diseño de NoteCart: componentes, es
 | Página | Qué hace |
 |---|---|
 | **Inicio** | Añadir productos y ver la lista agrupada por secciones. Al final, el botón **A COMPRAR**. |
-| **Compra** | Modo supermercado: barra de progreso («te faltan X productos»), productos para tachar y el botón **Ya he hecho la compra**. |
-| **Historial** | Compras anteriores, de la más reciente a la más antigua. |
+| **Compra** | Modo supermercado: barra de progreso («te faltan X productos»), productos para tachar, añadir algo olvidado y el botón **Finalizar compra**. |
+| **Historial** | Compras anteriores, de la más reciente a la más antigua, con lo comprado y lo no comprado. |
 | **404** | Página para rutas que no existen. |
 
 La navegación es una **barra inferior con botones grandes**, más fácil de encontrar en el móvil para personas mayores que un menú lateral.
@@ -19,6 +19,7 @@ La navegación es una **barra inferior con botones grandes**, más fácil de enc
 |---|---|---|
 | `Header` | Título y eslogan | Todas las páginas |
 | `BottomNav` | Barra de navegación inferior | Todas las páginas |
+| `ItemList` | La lista agrupada por secciones, con sus estados de carga y error | Inicio y Compra |
 | `AddItemForm` | Tarjeta con la pregunta y el campo de texto | Inicio y Compra (para añadir algo olvidado durante la compra) |
 | `SectionGroup` | Una sección con sus productos | Inicio y Compra |
 | `ItemCard` | Un producto | Inicio y Compra |
@@ -38,7 +39,7 @@ La navegación es una **barra inferior con botones grandes**, más fácil de enc
 | Lista de productos | Inicio y Compra | **Estado global (Context)**, cargado desde la API |
 | Texto del campo «¿Qué quieres comprar?» | Solo `AddItemForm` | **Estado local** (`useState`) |
 | Productos que faltan y progreso | Solo `ProgressBar` | **Se calcula** a partir de la lista (`useMemo`) |
-| Historial de compras | Solo la página Historial | **Estado local** de la página, cargado desde la API |
+| Historial de compras | Solo la página Historial | Hook propio de la página (`usePurchases`), cargado desde la API |
 
 Decisiones:
 
@@ -59,8 +60,8 @@ Todas las rutas usan sustantivos en plural, sin verbos; la acción la indica el 
 | Marcar como importante, cambiar la sección o marcar como cogido | `PATCH` | `/api/v1/items/:id` | 200 + producto actualizado |
 | Borrar un producto | `DELETE` | `/api/v1/items/:id` | 204 (sin contenido) |
 
-- Al **añadir**, solo se envía el nombre: `{ "name": "leche" }`. El servidor asigna la sección automáticamente con un diccionario producto → sección; si no conoce el producto, lo pone en «Otros».
-- Un solo **`PATCH`** cubre las tres modificaciones; solo cambia el campo que se envía: `{ "important": true }`, `{ "section": "Lácteos" }` o `{ "checked": true }`. Se usa PATCH porque modifica parte del producto, no lo reemplaza entero.
+- Al **añadir**, se envía el nombre y, si se quiere, la cantidad y la unidad: `{ "name": "leche", "quantity": 6, "unit": "botellas" }`. El servidor asigna la sección automáticamente con un diccionario producto → sección; si no conoce el producto, lo pone en «Otros». Con la unidad «latas», el producto va a «Latas y conservas» (salvo bebidas y comida de mascotas).
+- Un solo **`PATCH`** cubre las tres modificaciones; solo cambia el campo que se envía: `{ "important": true }`, `{ "section": "Lácteos y huevos" }` o `{ "checked": true }`. Se usa PATCH porque modifica parte del producto, no lo reemplaza entero.
 
 ### Compras: `/api/v1/purchases`
 
@@ -69,19 +70,19 @@ Todas las rutas usan sustantivos en plural, sin verbos; la acción la indica el 
 | Ver el historial | `GET` | `/api/v1/purchases` | 200 + lista de compras |
 | Finalizar la compra | `POST` | `/api/v1/purchases` | 201 + compra creada |
 
-Al **finalizar la compra**, el servidor coge los productos de la lista actual, crea una compra con la fecha de hoy, la guarda en el historial y vacía la lista actual.
+Al **finalizar la compra**, el servidor coge los productos de la lista actual, crea una compra con la fecha y la hora, la guarda al principio del historial y vacía la lista actual. Cada producto conserva su `checked`: `true` es comprado y `false`, no comprado.
 
 ### Errores
 
 | Código | Cuándo |
 |---|---|
-| 400 | Datos incorrectos (por ejemplo, un nombre vacío) o finalizar una compra con la lista vacía |
-| 404 | El producto con ese `id` no existe |
+| 400 | Datos incorrectos (por ejemplo, un nombre vacío o una sección que no existe), un JSON mal escrito o finalizar una compra con la lista vacía |
+| 404 | El producto con ese `id` no existe, o la ruta no existe |
 | 500 | Error inesperado del servidor |
 
 ## Contratos de datos
 
-Tipos de TypeScript compartidos entre el backend y el frontend:
+Tipos de TypeScript que usan igual el backend y el frontend (los de envío, `NewItem` e `ItemChanges`, y el de error, `ApiErrorResponse`, están en [api-client.md](api-client.md)):
 
 ### `Item` (un producto)
 
@@ -102,10 +103,9 @@ Ejemplo de respuesta de `POST /api/v1/items`:
 {
   "id": "a1b2c3",
   "name": "leche",
-  "section": "Lácteos",
+  "section": "Lácteos y huevos",
   "important": false,
   "checked": false
-  
 }
 ```
 

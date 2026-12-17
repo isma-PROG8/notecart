@@ -22,7 +22,21 @@ server: {
 },
 ```
 
-Así, el frontend usa direcciones relativas (`/api/v1/items`), que funcionarán igual cuando frontend y backend se desplieguen en el mismo dominio.
+Así, el frontend usa direcciones relativas (`/api/v1/items`), que funcionan igual en producción, donde frontend y backend comparten dominio en Vercel.
+
+## La dirección de la API: variable de entorno
+
+La dirección base no está escrita en el código: `client.ts` la lee de la variable de entorno `VITE_API_URL`.
+
+```ts
+const API_URL = import.meta.env.VITE_API_URL ?? '/api/v1'
+```
+
+- En local, su valor está en el archivo `.env` (que no se sube a GitHub; la plantilla es `.env.example`).
+- En Vercel, está en Settings → Environment Variables.
+- Si no existe, se usa `/api/v1` por defecto (el operador `??`).
+
+Se explica con más detalle en [deployment.md](deployment.md).
 
 ## La función `request`
 
