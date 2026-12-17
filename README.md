@@ -2,23 +2,111 @@
 
 > *Tu lista de la compra, siempre contigo*
 
-NoteCart es una aplicación web de lista de la compra pensada para personas de 50 años en adelante. Permite apuntar lo que hace falta comprar y lo clasifica automáticamente por secciones del supermercado, para encontrar cada producto pasillo a pasillo.
+NoteCart es una aplicación web de lista de la compra pensada para personas de 50 años en adelante. Permite apuntar lo que hace falta comprar y **lo clasifica automáticamente por secciones del supermercado**, para encontrar cada producto pasillo a pasillo. En la tienda se van tachando los productos y, al terminar, la compra se guarda en un historial.
 
 Proyecto de la **Fase 5** del Bootcamp DAW de Corner Estudios.
 
+## Enlaces
+
+- **App:** https://notecart-psi.vercel.app
+- **API:** https://notecart-psi.vercel.app/api/v1 (por ejemplo, [`/api/v1/items`](https://notecart-psi.vercel.app/api/v1/items))
+- **Tablero Kanban (Trello):** https://trello.com/b/5rlw9Wk7/notecart
+- **Repositorio:** https://github.com/isma-PROG8/notecart
+
+## Funcionalidades
+
+- **Inicio:** añadir productos (con cantidad y unidad opcionales), que el servidor clasifica solo en una de 17 secciones; ver la lista ordenada como el supermercado; marcar como importante; cambiar de sección y borrar.
+- **Compra:** tachar productos, barra de progreso, añadir algo olvidado y finalizar la compra.
+- **Historial:** las compras terminadas, con fecha y hora, separando lo comprado de lo no comprado.
+- Diseño sencillo, con letra y botones grandes, pensado para el móvil y sin registro.
+
 ## Tecnologías
 
-- **Frontend:** React + TypeScript + Tailwind CSS + React Router (Vite)
-- **Backend:** Node.js + Express (carpeta `server/`)
+| Parte | Tecnologías |
+|---|---|
+| Frontend | React, TypeScript, Tailwind CSS, React Router y Vite |
+| Backend | Node.js, Express 5 y TypeScript |
+| Despliegue | Vercel (frontend estático y backend como función) |
 
-## Organización del proyecto
+## Estructura del proyecto
 
-- **Tablero Kanban (Trello):** https://trello.com/b/5rlw9Wk7/notecart
-- **Documentación:** carpeta [`docs/`](docs/)
-
-## Puesta en marcha
-
-```bash
-npm install
-npm run dev
 ```
+notecart/
+├── src/          → frontend (React)
+│   ├── api/          → capa de red tipada (client.ts)
+│   ├── components/   → componentes reutilizables
+│   ├── config/       → lista de secciones
+│   ├── context/      → estado global (la lista)
+│   ├── hooks/        → useItems y usePurchases
+│   ├── pages/        → Inicio, Compra, Historial y 404
+│   ├── types/        → tipos compartidos con el backend
+│   └── utils/        → funciones de ayuda
+├── server/       → backend (Express)
+│   └── src/
+│       ├── routes/       → URL + método → controlador
+│       ├── controllers/  → validan y responden
+│       ├── services/     → lógica y datos
+│       ├── config/       → diccionario de secciones
+│       ├── middlewares/  → errores en JSON
+│       ├── types/
+│       └── utils/
+├── api/          → función de Vercel que publica el backend
+└── docs/         → documentación del proyecto
+```
+
+## Cómo arrancarlo en local
+
+Hacen falta **dos terminales**: una para el backend y otra para el frontend.
+
+1. Copia `.env.example` como `.env` en la raíz.
+2. **Backend** (primera terminal):
+   ```bash
+   cd server
+   npm install
+   npm run dev
+   ```
+   Queda escuchando en http://localhost:3000.
+3. **Frontend** (segunda terminal, desde la raíz):
+   ```bash
+   npm install
+   npm run dev
+   ```
+4. Abre http://localhost:5173.
+
+Los datos se guardan en la memoria del servidor: si se reinicia, la lista y el historial empiezan vacíos.
+
+## API
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| GET | `/api/v1/items` | Devuelve la lista |
+| POST | `/api/v1/items` | Crea y clasifica un producto |
+| PATCH | `/api/v1/items/:id` | Cambia `checked`, `important` o `section` |
+| DELETE | `/api/v1/items/:id` | Borra un producto |
+| GET | `/api/v1/purchases` | Devuelve el historial |
+| POST | `/api/v1/purchases` | Finaliza la compra y vacía la lista |
+
+Detalle de cada endpoint en [docs/api.md](docs/api.md).
+
+## Documentación
+
+| Documento | Contenido |
+|---|---|
+| [idea.md](docs/idea.md) | La idea, el usuario objetivo y las funcionalidades |
+| [agile.md](docs/agile.md) | Agile, Scrum y Kanban |
+| [project-management.md](docs/project-management.md) | Trello y flujo de trabajo con Git |
+| [design.md](docs/design.md) | Arquitectura, estado, API y flujo de datos |
+| [components.md](docs/components.md) | Componentes y props |
+| [hooks.md](docs/hooks.md) | Hooks de React y hooks propios |
+| [context.md](docs/context.md) | Estado global con Context |
+| [routing.md](docs/routing.md) | Rutas y navegación |
+| [forms.md](docs/forms.md) | Formularios y validación |
+| [api.md](docs/api.md) | El backend y su API REST |
+| [api-client.md](docs/api-client.md) | La capa de red y el contrato de tipos |
+| [testing.md](docs/testing.md) | Pruebas y fallos corregidos |
+| [deployment.md](docs/deployment.md) | Despliegue en Vercel |
+| [retrospective.md](docs/retrospective.md) | Qué he aprendido y reflexión final |
+
+## Autor
+
+Ismael García Navarro — [isma-PROG8](https://github.com/isma-PROG8)
