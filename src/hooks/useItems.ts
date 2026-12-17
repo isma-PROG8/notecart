@@ -1,25 +1,37 @@
 import { useState, useEffect, useCallback } from 'react'
+import { getItems } from '../api/client'
 import type { Item } from '../types'
-
-const sampleItems: Item[] = [
-  { id: "1", name: "Leche", quantity: 6, unit: "botellas", section: "Lácteos", important: false, checked: false },
-  { id: "2", name: "Yogures", section: "Lácteos", important: false, checked: false },
-  { id: "3", name: "Pan", section: "Panadería", important: true, checked: false },
-  { id: "4", name: "Naranjas", quantity: 3, unit: "kg", section: "Fruta y verdura", important: false, checked: false },
-  { id: "5", name: "Lejía", section: "Limpieza", important: false, checked: false },
-]
 
 export function useItems() {
   const [items, setItems] = useState<Item[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  const loadItems = useCallback(async function () {
+    try {
+      const data = await getItems()
+      setItems(data)
+      setError(null)
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message)
+      }
+    } finally {
+      setLoading(false)
+    }
+  }, [])
 
   useEffect(function () {
-    setTimeout(function () {
-      setItems(sampleItems)
-      setLoading(false)
-    }, 500)
-  }, [])
-    const toggleChecked = useCallback(function (id: string) {
+    loadItems()
+  }, [loadItems])
+
+  const retry = useCallback(function () {
+    setLoading(true)
+    setError(null)
+    loadItems()
+  }, [loadItems])
+
+  const toggleChecked = useCallback(function (id: string) {
     setItems(function (currentItems) {
       return currentItems.map(function (item) {
         if (item.id === id) {
@@ -30,7 +42,7 @@ export function useItems() {
     })
   }, [])
 
-    const addItem = useCallback(function (name: string, quantity?: number, unit?: string) {
+  const addItem = useCallback(function (name: string, quantity?: number, unit?: string) {
     const newItem: Item = {
       id: crypto.randomUUID(),
       name: name,
@@ -46,5 +58,5 @@ export function useItems() {
     })
   }, [])
 
-  return { items, loading, toggleChecked, addItem }
+  return { items, loading, error, retry, toggleChecked, addItem }
 }

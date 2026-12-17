@@ -8,7 +8,7 @@ interface ItemListProps {
 }
 
 function ItemList({ showCheck }: ItemListProps) {
-  const { items, loading } = useItemsContext()
+    const { items, loading, error, retry } = useItemsContext()
 
   const groups = useMemo(function () {
     return groupBySection(items)
@@ -16,6 +16,21 @@ function ItemList({ showCheck }: ItemListProps) {
 
   if (loading) {
     return <p className="text-xl">Cargando tu lista...</p>
+  }
+
+  if (error !== null) {
+    return (
+      <div className="flex flex-col items-start gap-4">
+        <p className="text-xl text-red-700">{error}</p>
+        <button
+          type="button"
+          onClick={retry}
+          className="rounded-lg bg-blue-600 px-6 py-3 text-xl font-bold text-white"
+        >
+          Reintentar
+        </button>
+      </div>
+    )
   }
 
   if (items.length === 0) {

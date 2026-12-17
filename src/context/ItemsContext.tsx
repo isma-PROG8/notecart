@@ -6,6 +6,8 @@ import { useItems } from '../hooks/useItems'
 interface ItemsContextValue {
   items: Item[];
   loading: boolean;
+  error: string | null;
+  retry: () => void;
   toggleChecked: (id: string) => void;
   addItem: (name: string, quantity?: number, unit?: string) => void;
 }
