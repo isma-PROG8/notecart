@@ -58,10 +58,18 @@ Usa `NavLink`, un `Link` que sabe si su página es la que se está viendo. El bo
 
 En Inicio, un `Link` con aspecto de botón grande que lleva a `/shopping`, la pantalla Compra.
 
+### Finalizar compra
+
+Al finalizar la compra, la página Compra usa el hook `useNavigate` de React Router para llevar al usuario al **Historial** desde el código, sin que pulse ningún enlace.
+
+### Volver arriba al cambiar de página
+
+El componente `ScrollToTop`, en `App.tsx`, sube la ventana al principio cada vez que cambia la ruta. Sin él, al pulsar «A COMPRAR» con la página bajada, Compra se abría a media altura.
+
 ### Página 404
 
 Si se entra en una dirección que no existe (por ejemplo, `/hola`), se muestra la página 404 con un enlace para volver al inicio, en vez de una pantalla en blanco.
 
 ## Componente compartido: `ItemList`
 
-Inicio y Compra muestran la misma lista agrupada por secciones. Para no repetir código, las dos usan el componente `ItemList`, que lee la lista del contexto, muestra «Cargando tu lista...» mientras carga o «Tu lista está vacía.» si no hay productos, y pinta un `SectionGroup` por cada sección. Su prop `showCheck` indica si se muestran las casillas (`false` en Inicio, `true` en Compra).
+Inicio y Compra muestran la misma lista agrupada por secciones. Para no repetir código, las dos usan el componente `ItemList`, que lee la lista del contexto, muestra «Cargando tu lista...» mientras carga, el error con el botón «Reintentar» si falla la conexión, o «Tu lista está vacía.» si no hay productos, y pinta un `SectionGroup` por cada sección. Su prop `showCheck` indica si se muestran las casillas (`false` en Inicio, `true` en Compra).
