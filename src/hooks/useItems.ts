@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { getItems, updateItem } from '../api/client'
+import { createItem, getItems, updateItem } from '../api/client'
 import type { Item } from '../types'
 
 export function useItems() {
@@ -58,19 +58,11 @@ export function useItems() {
     }
   }, [items])
 
-  const addItem = useCallback(function (name: string, quantity?: number, unit?: string) {
-    const newItem: Item = {
-      id: crypto.randomUUID(),
-      name: name,
-      quantity: quantity,
-      unit: unit,
-      section: "Otros",
-      important: false,
-      checked: false,
-    }
+    const addItem = useCallback(async function (name: string, quantity?: number, unit?: string) {
+    const createdItem = await createItem({ name: name, quantity: quantity, unit: unit })
 
     setItems(function (currentItems) {
-      return [...currentItems, newItem]
+      return [...currentItems, createdItem]
     })
   }, [])
 

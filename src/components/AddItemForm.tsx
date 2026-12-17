@@ -12,8 +12,9 @@ function AddItemForm() {
   const [unit, setUnit] = useState("")
   const [error, setError] = useState("")
   const [success, setSuccess] = useState("")
+  const [saving, setSaving] = useState(false)
 
-function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault()
     setSuccess("")
 
@@ -37,13 +38,23 @@ function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
       return
     }
 
-    addItem(trimmedName, parsedQuantity, unit === "" ? undefined : unit)
+    setSaving(true)
 
-    setError("")
-    setSuccess("Añadido: " + trimmedName)
-    setName("")
-    setQuantity("")
-    setUnit("")
+    try {
+      await addItem(trimmedName, parsedQuantity, unit === "" ? undefined : unit)
+
+      setError("")
+      setSuccess("Añadido: " + trimmedName)
+      setName("")
+      setQuantity("")
+      setUnit("")
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message)
+      }
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -87,8 +98,12 @@ function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
       {error !== "" && <p className="text-lg text-red-600">{error}</p>}
       {success !== "" && <p className="text-lg text-green-700">{success}</p>}
 
-      <button type="submit" className="text-2xl font-bold bg-blue-600 text-white p-4 rounded-lg">
-        Añadir
+      <button
+        type="submit"
+        disabled={saving}
+        className="text-2xl font-bold bg-blue-600 text-white p-4 rounded-lg disabled:bg-gray-400"
+      >
+        {saving ? "Añadiendo..." : "Añadir"}
       </button>
     </form>
   )
