@@ -66,5 +66,32 @@ export function useItems() {
     })
   }, [])
 
-  return { items, loading, error, retry, toggleChecked, addItem }
+    const toggleImportant = useCallback(async function (id: string) {
+    const item = items.find(function (currentItem) {
+      return currentItem.id === id
+    })
+
+    if (item === undefined) {
+      return
+    }
+
+    try {
+      const updatedItem = await updateItem(id, { important: !item.important })
+
+      setItems(function (currentItems) {
+        return currentItems.map(function (currentItem) {
+          if (currentItem.id === id) {
+            return updatedItem
+          }
+          return currentItem
+        })
+      })
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message)
+      }
+    }
+  }, [items])
+
+    return { items, loading, error, retry, toggleChecked, toggleImportant, addItem }
 }

@@ -9,6 +9,7 @@ interface ItemsContextValue {
   error: string | null;
   retry: () => void;
   toggleChecked: (id: string) => Promise<void>;
+  toggleImportant: (id: string) => Promise<void>;
   addItem: (name: string, quantity?: number, unit?: string) => Promise<void>;
 }
 
