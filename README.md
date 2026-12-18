@@ -25,7 +25,8 @@ Proyecto de la **Fase 5** del Bootcamp DAW de Corner Estudios.
 | Parte | Tecnologías |
 |---|---|
 | Frontend | React, TypeScript, Tailwind CSS, React Router y Vite |
-| Backend | Node.js, Express 5 y TypeScript |
+| Backend | Node.js, Express 5, TypeScript y pg |
+| Base de datos | PostgreSQL en Neon |
 | Despliegue | Vercel (frontend estático y backend como función) |
 
 ## Estructura del proyecto
@@ -46,7 +47,7 @@ notecart/
 │       ├── routes/       → URL + método → controlador
 │       ├── controllers/  → validan y responden
 │       ├── services/     → lógica y datos
-│       ├── config/       → diccionario de secciones
+│       ├── config/       → diccionario de secciones y conexión a la base de datos
 │       ├── middlewares/  → errores en JSON
 │       ├── types/
 │       └── utils/
@@ -58,7 +59,7 @@ notecart/
 
 Hacen falta **dos terminales**: una para el backend y otra para el frontend.
 
-1. Copia `.env.example` como `.env` en la raíz.
+1. Copia `.env.example` como `.env` en la raíz, y `server/.env.example` como `server/.env` con tu URL de conexión de Neon.
 2. **Backend** (primera terminal):
    ```bash
    cd server
@@ -73,7 +74,7 @@ Hacen falta **dos terminales**: una para el backend y otra para el frontend.
    ```
 4. Abre http://localhost:5173.
 
-Los datos se guardan en la memoria del servidor: si se reinicia, la lista y el historial empiezan vacíos.
+Los datos se guardan en una base de datos PostgreSQL en Neon, así que no se pierden al reiniciar el servidor.
 
 ## API
 
@@ -103,6 +104,7 @@ Detalle de cada endpoint en [docs/api.md](docs/api.md).
 | [forms.md](docs/forms.md) | Formularios y validación |
 | [api.md](docs/api.md) | El backend y su API REST |
 | [api-client.md](docs/api-client.md) | La capa de red y el contrato de tipos |
+| [database.md](docs/database.md) | Base de datos PostgreSQL con Neon |
 | [testing.md](docs/testing.md) | Pruebas y fallos corregidos |
 | [deployment.md](docs/deployment.md) | Despliegue en Vercel |
 | [retrospective.md](docs/retrospective.md) | Qué he aprendido y reflexión final |

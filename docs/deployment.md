@@ -37,7 +37,7 @@ export default app
 - Lo que empieza por `/api/` va a la función del backend. Express recibe la dirección completa, así que sus rutas (`/api/v1/items`…) funcionan igual que en local.
 - El resto devuelve `index.html`, para que React Router muestre la página. Sin esta regla, entrar directamente en `/shopping` o recargar ahí daría un 404 de Vercel.
 
-## Variable de entorno
+## Variables de entorno
 
 La dirección de la API se configura con la variable **`VITE_API_URL`**, que lee `src/api/client.ts`. Así no está escrita en el código: si el backend cambiara de dirección, solo habría que cambiar la variable. Lleva el prefijo `VITE_` porque Vite solo envía al navegador las variables que empiezan así, y se incluye en el código al compilar.
 
@@ -48,6 +48,13 @@ La dirección de la API se configura con la variable **`VITE_API_URL`**, que lee
 
 El valor no lleva dominio porque, en Vercel, frontend y API comparten dirección, y en local el proxy de Vite reenvía `/api` al backend. Si la variable no existe, `client.ts` usa `/api/v1` por defecto.
 
+La conexión con la base de datos usa la variable **`DATABASE_URL`**, que lee `server/src/config/db.ts`. Lleva la contraseña de Neon, así que nunca se sube a GitHub.
+
+| Dónde | Archivo o lugar | Valor |
+|---|---|---|
+| Local | `server/.env` (no se sube a GitHub; plantilla en `server/.env.example`) | URL de conexión de Neon |
+| Vercel | Settings → Environment Variables (Production y Preview), tipo *Sensitive* | URL de conexión de Neon |
+
 ## Cambios necesarios para desplegar el backend
 
 | Cambio | Por qué |
@@ -55,6 +62,7 @@ El valor no lleva dominio porque, en Vercel, frontend y API comparten dirección
 | Extensión `.js` en los `import` del backend (`'./app.js'`, `'../types/index.js'`) | En Vercel el código se ejecuta ya convertido a JavaScript con Node, que exige la extensión en los `import`. En local no hacía falta porque `tsx` la resuelve solo. |
 | Express en el `package.json` de la raíz | Vercel solo instala las dependencias de la raíz, no las de `server/`. |
 | Nueva regla en `vercel.json` y excepción en la de la SPA | Para que `/api/...` vaya a la función del backend y no devuelva la página de React. |
+| `pg` en el `package.json` de la raíz | Igual que Express: Vercel solo instala las dependencias de la raíz. |
 
 ## Pasos para desplegar
 
@@ -78,6 +86,9 @@ El valor no lleva dominio porque, en Vercel, frontend y API comparten dirección
 | `/hola` muestra la página 404 de la app | ✅ |
 | Consola sin errores | ✅ |
 
-## Limitación conocida
+## Limitación conocida (antes)
 
 Como los datos se guardan **en memoria**, cuando la función de Vercel se reinicia (por ejemplo, tras un rato sin uso o en un nuevo despliegue) se pierden la lista y el historial. Además, Vercel puede atender peticiones con varias copias de la función a la vez, y cada una tiene su propia memoria. Se resolverá en la siguiente fase guardando los datos en una base de datos (PostgreSQL con Neon).
+## Datos persistentes
+
+Al principio los datos se guardaban **en memoria**, y se perdían cada vez que la función de Vercel se reiniciaba. Ahora se guardan en una base de datos **PostgreSQL en Neon**, así que la lista y el historial se mantienen aunque el servidor se reinicie. Detalle en [database.md](database.md).
