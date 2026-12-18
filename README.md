@@ -59,7 +59,7 @@ notecart/
 
 Hacen falta **dos terminales**: una para el backend y otra para el frontend.
 
-1. Copia `.env.example` como `.env` en la raíz, y `server/.env.example` como `server/.env` con tu URL de conexión de Neon.
+1. Copia `.env.example` como `.env` en la raíz. Para el backend necesitas tu propia base de datos PostgreSQL en Neon: crea las tablas y pon tu URL de conexión en `server/.env` (ver [Crear las tablas](docs/database.md#crear-las-tablas)).
 2. **Backend** (primera terminal):
    ```bash
    cd server

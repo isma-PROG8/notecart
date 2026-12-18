@@ -33,6 +33,31 @@ Antes, la lista y el historial se guardaban en la memoria del servidor, así que
 | `date` | TIMESTAMPTZ | Fecha y hora de la compra |
 | `items` | JSONB | Copia de los productos de esa compra |
 
+## Crear las tablas
+
+Para usar el proyecto con otra base de datos (por ejemplo, para probarlo en local con tu propia cuenta de Neon), hay que crear las tablas una vez, desde el **SQL Editor** de Neon:
+
+```sql
+CREATE TABLE items (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  quantity INTEGER,
+  unit TEXT,
+  checked BOOLEAN NOT NULL DEFAULT false,
+  important BOOLEAN NOT NULL DEFAULT false,
+  section TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE purchases (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  date TIMESTAMPTZ NOT NULL DEFAULT now(),
+  items JSONB NOT NULL
+);
+```
+
+Después, copia la URL de conexión de tu proyecto de Neon en `server/.env` (plantilla en `server/.env.example`). La URL lleva la contraseña: nunca se sube a GitHub ni se comparte.
+
 ## Conexión
 
 El backend usa el paquete `pg`. En `server/src/config/db.ts` se crea un *pool* de conexiones con la URL de Neon, que se lee de la variable de entorno `DATABASE_URL`. La URL lleva la contraseña, así que nunca está en el código:
