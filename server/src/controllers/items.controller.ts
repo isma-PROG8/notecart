@@ -2,12 +2,12 @@ import type { Request, Response } from 'express'
 import { VALID_SECTIONS } from '../config/sections.js'
 import { createItem, deleteItem, getAllItems, updateItem } from '../services/items.service.js'
 
-export function getItems(req: Request, res: Response) {
-  const items = getAllItems()
+export async function getItems(req: Request, res: Response) {
+  const items = await getAllItems()
   res.status(200).json(items)
 }
 
-export function addItem(req: Request, res: Response) {
+export async function addItem(req: Request, res: Response) {
   const { name, quantity, unit } = req.body ?? {}
 
   if (typeof name !== 'string' || name.trim() === '') {
@@ -25,11 +25,11 @@ export function addItem(req: Request, res: Response) {
     return
   }
 
-  const newItem = createItem(name.trim(), quantity, unit)
+  const newItem = await createItem(name.trim(), quantity, unit)
   res.status(201).json(newItem)
 }
 
-export function editItem(req: Request<{ id: string }>, res: Response) {
+export async function editItem(req: Request<{ id: string }>, res: Response) {
   const { checked, important, section } = req.body ?? {}
 
   if (checked === undefined && important === undefined && section === undefined) {
@@ -52,7 +52,7 @@ export function editItem(req: Request<{ id: string }>, res: Response) {
     return
   }
 
-  const updatedItem = updateItem(req.params.id, { checked, important, section })
+  const updatedItem = await updateItem(req.params.id, { checked, important, section })
 
   if (updatedItem === undefined) {
     res.status(404).json({ error: 'No se ha encontrado el producto.' })
@@ -62,8 +62,8 @@ export function editItem(req: Request<{ id: string }>, res: Response) {
   res.status(200).json(updatedItem)
 }
 
-export function removeItem(req: Request<{ id: string }>, res: Response) {
-  const deleted = deleteItem(req.params.id)
+export async function removeItem(req: Request<{ id: string }>, res: Response) {
+  const deleted = await deleteItem(req.params.id)
 
   if (!deleted) {
     res.status(404).json({ error: 'No se ha encontrado el producto.' })
