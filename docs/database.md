@@ -1,0 +1,64 @@
+# Base de datos
+
+## Por qué una base de datos
+
+Antes, la lista y el historial se guardaban en la memoria del servidor, así que se perdían cada vez que el servidor se reiniciaba. En Vercel esto pasaba solo, sin avisar. Ahora se guardan en una base de datos PostgreSQL en Neon y no se pierden nunca. Además, tener una base de datos real permite añadir mejoras en el futuro.
+
+**Mejora futura: lista familiar.** Cada lista tendrá un código único. Al compartir ese código, varios familiares podrán añadir productos a la misma lista antes de finalizar la compra, y todos la verán completa y actualizada.
+
+## Neon
+
+**Neon** es un servicio que ofrece bases de datos **PostgreSQL en la nube**. No hay que instalar nada en el ordenador: la base de datos está en los servidores de Neon (en Frankfurt), y la app se conecta a ella por internet. Lo he elegido porque me lo sugirió el profesor, tiene un plan gratuito suficiente para el proyecto y funciona bien con Vercel.
+
+## Tablas
+
+**Tabla `items`:** los productos de la lista actual.
+
+| Columna | Tipo | Para qué sirve |
+|---|---|---|
+| `id` | UUID | Identificador único (lo genera Neon) |
+| `name` | TEXT | Nombre del producto (obligatorio) |
+| `quantity` | INTEGER | Cantidad (opcional) |
+| `unit` | TEXT | Unidad: kg, latas… (opcional) |
+| `checked` | BOOLEAN | Si está marcado en la compra |
+| `important` | BOOLEAN | Si está marcado como importante |
+| `section` | TEXT | Sección del supermercado |
+| `created_at` | TIMESTAMPTZ | Fecha de creación, para ordenar la lista |
+
+**Tabla `purchases`:** las compras finalizadas, que forman el historial.
+
+| Columna | Tipo | Para qué sirve |
+|---|---|---|
+| `id` | UUID | Identificador único |
+| `date` | TIMESTAMPTZ | Fecha y hora de la compra |
+| `items` | JSONB | Copia de los productos de esa compra |
+
+## Conexión
+
+El backend usa el paquete `pg`. En `server/src/config/db.ts` se crea un *pool* de conexiones con la URL de Neon, que se lee de la variable de entorno `DATABASE_URL`. La URL lleva la contraseña, así que nunca está en el código:
+
+- **En local** está en `server/.env`, que Git ignora. El script `dev` lo carga con `--env-file=.env`.
+- **En Vercel** está en la variable `DATABASE_URL`, marcada como *Sensitive*.
+
+La conexión va cifrada con `sslmode=verify-full`. Además, como Vercel solo instala los paquetes de la raíz, `pg` está instalado también en el `package.json` de la raíz.
+
+## Cambios en el código
+
+- **Services:** dejan de usar un array en memoria y hacen consultas SQL a Neon con `pool.query()`. Las funciones pasan a ser `async`, porque hay que esperar a la base de datos. Los datos del usuario nunca se meten dentro del SQL: se envían aparte con huecos (`$1`, `$2`…), que evitan la inyección SQL.
+- **Controllers:** las funciones pasan a ser `async` y llevan `await` delante de cada llamada al service. Si Neon falla, Express 5 envía el error solo al `errorHandler`, que responde 500.
+- **Frontend:** no ha cambiado nada. La API responde igual que antes, así que el cliente, los hooks y los componentes siguen funcionando sin tocarlos.
+
+## Puntos a tener en cuenta
+
+No ha surgido ningún error, porque he ido paso a paso con la IA y probando cada cambio. Aun así, hubo cuatro detalles que se resolvieron antes de que dieran problemas:
+
+| Detalle | Solución |
+|---|---|
+| Una base de datos no garantiza el orden de las filas, y la lista podía cambiar de orden al marcar un producto | Columna `created_at` y `ORDER BY created_at` |
+| Un id inventado (por ejemplo, `abc`) daba error 500 en PostgreSQL, porque no es un UUID válido | Comparar con `id::text`, así devuelve 404 como antes |
+| El paquete `pg` avisaba de que `sslmode=require` será menos seguro en su próxima versión | Usar `sslmode=verify-full` |
+| Vercel solo instala los paquetes de la raíz | Instalar `pg` también en la raíz |
+
+## Pruebas
+
+Probado con `Invoke-RestMethod` (crear, listar, modificar, id inexistente → 404, finalizar compra, historial y lista vacía → 400), en el navegador en local y en el despliegue Preview de Vercel. Los datos siguen ahí después de reiniciar el servidor.
