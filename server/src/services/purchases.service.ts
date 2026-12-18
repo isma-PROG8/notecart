@@ -1,27 +1,27 @@
+import pool from '../config/db.js'
+import { getAllItems, clearItems } from './items.service.js'
 import type { Purchase } from '../types/index.js'
-import { clearItems, getAllItems } from './items.service.js'
 
-const purchases: Purchase[] = []
-
-export function getAllPurchases(): Purchase[] {
-  return purchases
+export async function getAllPurchases(): Promise<Purchase[]> {
+  const result = await pool.query<Purchase>(
+    'SELECT id, date, items FROM purchases ORDER BY date DESC'
+  )
+  return result.rows
 }
 
-export function createPurchase(): Purchase | undefined {
-  const currentItems = getAllItems()
+export async function createPurchase(): Promise<Purchase | undefined> {
+  const currentItems = await getAllItems()
 
   if (currentItems.length === 0) {
     return undefined
   }
 
-  const newPurchase: Purchase = {
-    id: crypto.randomUUID(),
-    date: new Date().toISOString(),
-    items: [...currentItems],
-  }
+  const result = await pool.query<Purchase>(
+    'INSERT INTO purchases (items) VALUES ($1) RETURNING id, date, items',
+    [JSON.stringify(currentItems)]
+  )
 
-  purchases.unshift(newPurchase)
-  clearItems()
+  await clearItems()
 
-  return newPurchase
+  return result.rows[0]
 }

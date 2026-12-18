@@ -1,65 +1,45 @@
-import type { Item, ItemChanges } from '../types/index.js'
+import pool from '../config/db.js'
 import { classifyItem } from './classification.service.js'
+import type { Item, ItemChanges } from '../types/index.js'
 
-const items: Item[] = []
+const ITEM_COLUMNS = 'id, name, quantity, unit, checked, important, section'
 
-export function getAllItems(): Item[] {
-  return items
+export async function getAllItems(): Promise<Item[]> {
+  const result = await pool.query<Item>(
+    `SELECT ${ITEM_COLUMNS} FROM items ORDER BY created_at`
+  )
+  return result.rows
 }
 
-export function createItem(name: string, quantity?: number, unit?: string): Item {
-  const newItem: Item = {
-    id: crypto.randomUUID(),
-    name: name,
-    quantity: quantity,
-    unit: unit,
-        section: classifyItem(name, unit),
-    important: false,
-    checked: false,
-  }
-
-  items.push(newItem)
-
-  return newItem
+export async function createItem(name: string, quantity?: number, unit?: string): Promise<Item> {
+  const section = classifyItem(name, unit)
+  const result = await pool.query<Item>(
+    `INSERT INTO items (name, quantity, unit, section)
+     VALUES ($1, $2, $3, $4)
+     RETURNING ${ITEM_COLUMNS}`,
+    [name, quantity ?? null, unit ?? null, section]
+  )
+  return result.rows[0]
 }
 
-export function updateItem(id: string, changes: ItemChanges): Item | undefined {
-  const item = items.find(function (currentItem) {
-    return currentItem.id === id
-  })
-
-  if (item === undefined) {
-    return undefined
-  }
-
-  if (changes.checked !== undefined) {
-    item.checked = changes.checked
-  }
-
-  if (changes.important !== undefined) {
-    item.important = changes.important
-  }
-
-  if (changes.section !== undefined) {
-    item.section = changes.section
-  }
-
-  return item
+export async function updateItem(id: string, changes: ItemChanges): Promise<Item | undefined> {
+  const result = await pool.query<Item>(
+    `UPDATE items
+     SET checked = COALESCE($2, checked),
+         important = COALESCE($3, important),
+         section = COALESCE($4, section)
+     WHERE id::text = $1
+     RETURNING ${ITEM_COLUMNS}`,
+    [id, changes.checked ?? null, changes.important ?? null, changes.section ?? null]
+  )
+  return result.rows[0]
 }
 
-export function deleteItem(id: string): boolean {
-  const index = items.findIndex(function (currentItem) {
-    return currentItem.id === id
-  })
-
-  if (index === -1) {
-    return false
-  }
-
-  items.splice(index, 1)
-  return true
+export async function deleteItem(id: string): Promise<boolean> {
+  const result = await pool.query('DELETE FROM items WHERE id::text = $1', [id])
+  return result.rowCount === 1
 }
 
-export function clearItems(): void {
-  items.splice(0, items.length)
+export async function clearItems(): Promise<void> {
+  await pool.query('DELETE FROM items')
 }
