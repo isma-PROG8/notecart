@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { getPurchases } from '../api/client'
-import { useListContext } from '../context/listContext'
+import { useListContext } from '../context/ListContext'
 import type { Purchase } from '../types'
 
 export function usePurchases() {

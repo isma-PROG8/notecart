@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { createItem, deleteItem, finishPurchase, getItems, updateItem } from '../api/client'
-import { useListContext } from '../context/listContext'
+import { useListContext } from '../context/ListContext'
 import type { Item } from '../types'
 
 export function useItems() {
