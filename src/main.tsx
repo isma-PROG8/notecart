@@ -4,13 +4,16 @@ import { BrowserRouter } from 'react-router'
 import './index.css'
 import App from './App.tsx'
 import { ItemsProvider } from './context/ItemsContext'
+import { ListProvider } from './context/ListContext'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <ItemsProvider>
-        <App />
-      </ItemsProvider>
+      <ListProvider>
+        <ItemsProvider>
+          <App />
+        </ItemsProvider>
+      </ListProvider>
     </BrowserRouter>
   </StrictMode>,
 )

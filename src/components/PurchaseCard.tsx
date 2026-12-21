@@ -1,5 +1,6 @@
 import type { Purchase } from '../types'
 import { formatDate } from '../utils/formatDate'
+import HistoryItem from './HistoryItem'
 
 interface PurchaseCardProps {
   purchase: Purchase;
@@ -26,7 +27,7 @@ function PurchaseCard({ purchase }: PurchaseCardProps) {
           <h4 className="text-lg font-bold text-green-700">Comprado</h4>
           <ul className="text-lg">
             {boughtItems.map(function (item) {
-              return <li key={item.id}>✓ {item.name}</li>
+              return <HistoryItem key={item.id} item={item} symbol="✓" />
             })}
           </ul>
         </div>
@@ -37,7 +38,7 @@ function PurchaseCard({ purchase }: PurchaseCardProps) {
           <h4 className="text-lg font-bold text-red-700">No comprado</h4>
           <ul className="text-lg">
             {notBoughtItems.map(function (item) {
-              return <li key={item.id}>✗ {item.name}</li>
+              return <HistoryItem key={item.id} item={item} symbol="✗" />
             })}
           </ul>
         </div>
