@@ -29,3 +29,7 @@ export interface ItemChanges {
 export interface ApiErrorResponse {
   error: string
 }
+
+export interface ListResponse {
+  code: string
+}

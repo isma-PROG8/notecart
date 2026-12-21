@@ -1,15 +1,17 @@
 import { useState, useEffect, useCallback } from 'react'
 import { createItem, deleteItem, finishPurchase, getItems, updateItem } from '../api/client'
+import { useListContext } from '../context/listContext'
 import type { Item } from '../types'
 
 export function useItems() {
+  const { code } = useListContext()
   const [items, setItems] = useState<Item[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   const loadItems = useCallback(async function () {
     try {
-      const data = await getItems()
+      const data = await getItems(code)
       setItems(data)
       setError(null)
     } catch (err) {
@@ -19,7 +21,7 @@ export function useItems() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [code])
 
   useEffect(function () {
     loadItems()
@@ -31,7 +33,7 @@ export function useItems() {
     loadItems()
   }, [loadItems])
 
-    const toggleChecked = useCallback(async function (id: string) {
+  const toggleChecked = useCallback(async function (id: string) {
     const item = items.find(function (currentItem) {
       return currentItem.id === id
     })
@@ -41,7 +43,7 @@ export function useItems() {
     }
 
     try {
-      const updatedItem = await updateItem(id, { checked: !item.checked })
+      const updatedItem = await updateItem(code, id, { checked: !item.checked })
 
       setItems(function (currentItems) {
         return currentItems.map(function (currentItem) {
@@ -56,19 +58,19 @@ export function useItems() {
         setError(err.message)
       }
     }
-  }, [items])
+  }, [items, code])
 
-    const addItem = useCallback(async function (name: string, quantity?: number, unit?: string) {
-    const createdItem = await createItem({ name: name, quantity: quantity, unit: unit })
+  const addItem = useCallback(async function (name: string, quantity?: number, unit?: string) {
+    const createdItem = await createItem(code, { name: name, quantity: quantity, unit: unit })
 
     setItems(function (currentItems) {
       return [...currentItems, createdItem]
     })
-  }, [])
+  }, [code])
 
-    const removeItem = useCallback(async function (id: string) {
+  const removeItem = useCallback(async function (id: string) {
     try {
-      await deleteItem(id)
+      await deleteItem(code, id)
 
       setItems(function (currentItems) {
         return currentItems.filter(function (currentItem) {
@@ -80,14 +82,14 @@ export function useItems() {
         setError(err.message)
       }
     }
-  }, [])
+  }, [code])
 
-    const finishShopping = useCallback(async function () {
-    await finishPurchase()
+  const finishShopping = useCallback(async function () {
+    await finishPurchase(code)
     setItems([])
-  }, [])
+  }, [code])
 
-    const toggleImportant = useCallback(async function (id: string) {
+  const toggleImportant = useCallback(async function (id: string) {
     const item = items.find(function (currentItem) {
       return currentItem.id === id
     })
@@ -97,7 +99,7 @@ export function useItems() {
     }
 
     try {
-      const updatedItem = await updateItem(id, { important: !item.important })
+      const updatedItem = await updateItem(code, id, { important: !item.important })
 
       setItems(function (currentItems) {
         return currentItems.map(function (currentItem) {
@@ -112,11 +114,11 @@ export function useItems() {
         setError(err.message)
       }
     }
-  }, [items])
+  }, [items, code])
 
-    const changeSection = useCallback(async function (id: string, section: string) {
+  const changeSection = useCallback(async function (id: string, section: string) {
     try {
-      const updatedItem = await updateItem(id, { section: section })
+      const updatedItem = await updateItem(code, id, { section: section })
 
       setItems(function (currentItems) {
         return currentItems.map(function (currentItem) {
@@ -131,7 +133,7 @@ export function useItems() {
         setError(err.message)
       }
     }
-  }, [])
+  }, [code])
 
-       return { items, loading, error, retry, toggleChecked, toggleImportant, changeSection, addItem, removeItem, finishShopping }
+  return { items, loading, error, retry, toggleChecked, toggleImportant, changeSection, addItem, removeItem, finishShopping }
 }

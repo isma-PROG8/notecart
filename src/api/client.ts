@@ -1,4 +1,5 @@
-import type { ApiErrorResponse, Item, ItemChanges, NewItem, Purchase } from '../types'
+import type { ApiErrorResponse, Item, ItemChanges, ListResponse, NewItem, Purchase } from '../types'
+
 
 const API_URL = import.meta.env.VITE_API_URL ?? '/api/v1'
 const CONNECTION_ERROR = 'No se ha podido conectar con el servidor.'
@@ -35,36 +36,46 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   return response.json()
 }
 
-export function getItems(): Promise<Item[]> {
-  return request<Item[]>('/items')
+export function createList(): Promise<ListResponse> {
+  return request<ListResponse>('/lists', {
+    method: 'POST',
+  })
 }
 
-export function createItem(newItem: NewItem): Promise<Item> {
-  return request<Item>('/items', {
+export function getList(code: string): Promise<ListResponse> {
+  return request<ListResponse>(`/lists/${code}`)
+}
+
+export function getItems(code: string): Promise<Item[]> {
+  return request<Item[]>(`/lists/${code}/items`)
+}
+
+export function createItem(code: string, newItem: NewItem): Promise<Item> {
+  return request<Item>(`/lists/${code}/items`, {
     method: 'POST',
     body: JSON.stringify(newItem),
   })
 }
 
-export function updateItem(id: string, changes: ItemChanges): Promise<Item> {
-  return request<Item>(`/items/${id}`, {
+export function updateItem(code: string, id: string, changes: ItemChanges): Promise<Item> {
+  return request<Item>(`/lists/${code}/items/${id}`, {
     method: 'PATCH',
     body: JSON.stringify(changes),
   })
 }
 
-export function deleteItem(id: string): Promise<void> {
-  return request<void>(`/items/${id}`, {
+export function deleteItem(code: string, id: string): Promise<void> {
+  return request<void>(`/lists/${code}/items/${id}`, {
     method: 'DELETE',
   })
 }
 
-export function getPurchases(): Promise<Purchase[]> {
-  return request<Purchase[]>('/purchases')
+export function getPurchases(code: string): Promise<Purchase[]> {
+  return request<Purchase[]>(`/lists/${code}/purchases`)
 }
 
-export function finishPurchase(): Promise<Purchase> {
-  return request<Purchase>('/purchases', {
+export function finishPurchase(code: string): Promise<Purchase> {
+  return request<Purchase>(`/lists/${code}/purchases`, {
     method: 'POST',
   })
 }
