@@ -3,11 +3,13 @@ import { VALID_SECTIONS } from '../config/sections.js'
 import { createItem, deleteItem, getAllItems, updateItem } from '../services/items.service.js'
 
 export async function getItems(req: Request, res: Response) {
-  const items = await getAllItems()
+  const listId = res.locals.listId
+  const items = await getAllItems(listId)
   res.status(200).json(items)
 }
 
 export async function addItem(req: Request, res: Response) {
+  const listId = res.locals.listId
   const { name, quantity, unit } = req.body ?? {}
 
   if (typeof name !== 'string' || name.trim() === '') {
@@ -25,11 +27,12 @@ export async function addItem(req: Request, res: Response) {
     return
   }
 
-  const newItem = await createItem(name.trim(), quantity, unit)
+  const newItem = await createItem(listId, name.trim(), quantity, unit)
   res.status(201).json(newItem)
 }
 
 export async function editItem(req: Request<{ id: string }>, res: Response) {
+  const listId = res.locals.listId
   const { checked, important, section } = req.body ?? {}
 
   if (checked === undefined && important === undefined && section === undefined) {
@@ -52,7 +55,7 @@ export async function editItem(req: Request<{ id: string }>, res: Response) {
     return
   }
 
-  const updatedItem = await updateItem(req.params.id, { checked, important, section })
+  const updatedItem = await updateItem(listId, req.params.id, { checked, important, section })
 
   if (updatedItem === undefined) {
     res.status(404).json({ error: 'No se ha encontrado el producto.' })
@@ -63,7 +66,8 @@ export async function editItem(req: Request<{ id: string }>, res: Response) {
 }
 
 export async function removeItem(req: Request<{ id: string }>, res: Response) {
-  const deleted = await deleteItem(req.params.id)
+  const listId = res.locals.listId
+  const deleted = await deleteItem(listId, req.params.id)
 
   if (!deleted) {
     res.status(404).json({ error: 'No se ha encontrado el producto.' })
