@@ -11,7 +11,7 @@ app.use(express.json())
 
 app.use('/api/v1/lists', listsRouter)
 app.use('/api/v1/lists/:code/items', loadList, itemsRouter)
-app.use('/api/v1/purchases', purchasesRouter)
+app.use('/api/v1/lists/:code/purchases', loadList, purchasesRouter)
 
 app.use(notFoundHandler)
 app.use(errorHandler)
