@@ -2,11 +2,13 @@ import express from 'express'
 import itemsRouter from './routes/items.routes.js'
 import purchasesRouter from './routes/purchases.routes.js'
 import { errorHandler, notFoundHandler } from './middlewares/errorHandlers.js'
+import listsRouter from './routes/lists.routes.js'
 
 const app = express()
 
 app.use(express.json())
 
+app.use('/api/v1/lists', listsRouter)
 app.use('/api/v1/items', itemsRouter)
 app.use('/api/v1/purchases', purchasesRouter)
 
