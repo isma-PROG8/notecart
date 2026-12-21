@@ -15,21 +15,41 @@ Con TypeScript, las props se tipan con una interface que va en el mismo archivo 
 La composición consiste en construir componentes más grandes usando otros más pequeños dentro de ellos, como cajas dentro de cajas. Por ejemplo, `SectionGroup` no pinta los productos por sí mismo: dentro usa un `ItemCard` por cada producto de la sección. A su vez, `ItemList` usa varios `SectionGroup`, y la página usa `ItemList`. Así, cada componente hace una sola cosa y se pueden combinar. Es parecido a la composición en Java, cuando una clase tiene como atributos objetos de otras clases.
 
 ```
+Header
+└── ListCode (código de la lista y sus botones)
+
 Página (Inicio o Compra)
 ├── ProgressBar (solo en Compra)
 ├── ItemList
 │   └── SectionGroup (una por sección)
 │       └── ItemCard (uno por producto)
-└── AddItemForm
+├── AddItemForm
+└── ShareWhatsAppButton (solo en Inicio)
+
+Historial
+└── PurchaseCard (una por compra)
+    └── HistoryItem (uno por producto)
 ```
 
 ## Componentes de NoteCart
 
 ### `Header`
 
-Cabecera con el título **NoteCart** y el eslogan. Se muestra en todas las páginas.
+Cabecera con el título **NoteCart** y el eslogan. En el título, la «o» es el icono de la app (una lupa con un carrito). Dentro lleva `ListCode`: en el móvil va debajo del título y, en pantallas grandes, en la esquina derecha. Se muestra en todas las páginas.
 
 - **Props:** ninguna.
+
+### `ListCode`
+
+El bloque de la **lista familiar**, dentro de la cabecera:
+
+- **Código de esta lista**, grande y en un recuadro blanco, con el botón **Compartir**, que copia el código al portapapeles y muestra «¡Copiado!» durante 2 segundos.
+- **Unirme a una lista**: abre un campo para escribir el código, con los botones **Unirme** (amarillo) y **Cancelar** (rojo). Si el código no existe, muestra el error y el usuario se queda en su lista.
+- **Crear lista nueva**: pide confirmación y empieza una lista vacía con un código nuevo.
+
+Mientras se une o crea una lista, los botones se desactivan para no pulsarlos dos veces.
+
+- **Props:** ninguna (coge el código y las acciones de `ListContext`).
 
 ### `BottomNav`
 
@@ -107,13 +127,19 @@ El formulario «¿Qué quieres comprar?», con nombre, cantidad y unidad. Está 
 
 - **Props:** ninguna (coge `addItem` del Context).
 
+### `ShareWhatsAppButton`
+
+El botón **Enviar por WhatsApp**, en Inicio, debajo de «A COMPRAR». Es blanco con borde verde, para que se vea como secundario, y lleva un icono de bocadillo de chat. Al pulsarlo abre WhatsApp con la lista ya escrita, agrupada por secciones y con las cantidades. El texto lo prepara la función `buildShareText` (en `utils/`). Si la lista está vacía, no se muestra.
+
+- **Props:** ninguna (coge la lista del Context).
+
 ### `PurchaseCard`
 
 Una compra del historial:
 
 - La fecha y la hora formateadas (por ejemplo, «jueves, 17 de diciembre de 2026, 12:09»), con `formatDate`.
 - Un resumen: «2 de 3 productos comprados».
-- Los productos en dos bloques: **Comprado** (✓, verde) y **No comprado** (✗, rojo), según su `checked`.
+- Los productos en dos bloques: **Comprado** (✓, verde) y **No comprado** (✗, rojo), según su `checked`. Cada producto es un `HistoryItem`.
 
 | Prop | Tipo | Descripción |
 |---|---|---|
@@ -123,9 +149,22 @@ Una compra del historial:
 <PurchaseCard purchase={compra} />
 ```
 
+### `HistoryItem`
+
+Un producto de una compra antigua, con el botón **Añadir a la lista**, que lo vuelve a apuntar en la lista actual con su cantidad y su unidad. Si ya está en la lista (se compara el nombre sin mayúsculas ni espacios), muestra «Ya está en la lista» en vez del botón. No hace falta guardarlo en un estado: se calcula con la lista del Context, así que cambia solo al añadirlo.
+
+| Prop | Tipo | Descripción |
+|---|---|---|
+| `item` | `Item` | El producto de la compra antigua |
+| `symbol` | `string` | `✓` si se compró, `✗` si no |
+
+```tsx
+<HistoryItem item={leche} symbol="✓" />
+```
+
 ## Componentes reutilizables
 
 - `ItemList`, `SectionGroup` e `ItemCard` se usan en dos páginas (Inicio y Compra), y los dos últimos se repiten muchas veces con datos distintos.
 - `AddItemForm` está en Inicio y en Compra.
-- `PurchaseCard` se repite una vez por cada compra del historial.
-- `Header`, `BottomNav` y `ScrollToTop` se comparten entre todas las páginas.
+- `PurchaseCard` se repite una vez por cada compra del historial, y `HistoryItem`, una vez por cada producto. Gracias a la prop `symbol`, el mismo componente sirve para los comprados y los no comprados.
+- `Header`, `ListCode`, `BottomNav` y `ScrollToTop` se comparten entre todas las páginas.
